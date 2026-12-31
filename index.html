@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A letter for you &#8212; 2027</title>
+  <style>
+    :root { --bg: #24050a; --card: #f7efe4; --accent: #7a1422; --gold: #d4af37; }
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body {
+      margin: 0; background: radial-gradient(circle at top, #4a0d17, var(--bg));
+      color: #222; min-height: 100vh; display: flex; justify-content: center;
+      padding: 20px; overflow-x: hidden; position: relative;
+    }
+    .floating-bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .float-item { position: absolute; bottom: -40px; font-size: 18px; opacity: 0.45; animation: floatUp linear infinite; }
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.55; }
+      85% { opacity: 0.55; }
+      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+    .app { width: 100%; max-width: 440px; position: relative; z-index: 1; }
+    .panel {
+      background: var(--card); border-radius: 18px; padding: 24px; text-align: center;
+      box-shadow: 0 18px 40px rgba(0,0,0,.45); animation: fadeSlide .65s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(26px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    button {
+      display: inline-block; background: var(--accent); color: #fff; border: 0;
+      border-radius: 999px; padding: 11px 24px; font-size: 15px; cursor: pointer;
+      margin-top: 12px; transition: transform .2s ease, background .2s ease;
+    }
+    button:active { transform: scale(.94); }
+    button:hover { background: #961b2c; }
+    input, textarea {
+      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #d5c5b3;
+      margin-top: 10px; font-size: 15px; outline: none; transition: border .2s;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    .hidden { display: none; }
+    .shake { animation: shake .4s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
+    .box { background: #fff; border-radius: 12px; padding: 10px 6px; box-shadow: 0 4px 12px rgba(0,0,0,.06); font-size: 13px; }
+    .box b { display: block; font-size: 20px; color: var(--accent); }
+    .msg-list { text-align: right; max-height: 260px; overflow-y: auto; margin: 12px 0; }
+    .bubble { background: #fff; padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 14px; line-height: 1.65; }
+    .gift {
+      background: linear-gradient(135deg, #7a1422, #460810); color: #fff;
+      border-radius: 16px; padding: 26px; cursor: pointer; margin: 14px 0;
+    }
+    .gallery img { width: 100%; border-radius: 14px; margin-top: 10px; object-fit: cover; max-height: 360px; }
+    .burst { position: fixed; font-size: 22px; pointer-events: none; z-index: 99; animation: burstFly 1.1s ease-out forwards; }
+    @keyframes burstFly {
+      0% { transform: translate(0,0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(.4) rotate(240deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-bg" id="floating-bg"></div>
+
+  <div class="app">
+    <section id="step-lock" class="panel">
+      <h3>ENTER THE SECRET WORD</h3>
+      <p id="intro-text"></p>
+      <input id="pass-input" type="password" />
+      <button type="button" onclick="unlock()">open it</button>
+      <p id="pass-error" style="color:#9b1c2c;"></p>
+    </section>
+
+    <section id="step-main" class="hidden">
+      <div class="panel" style="margin-bottom:14px;">
+        <h3 id="song-title"></h3>
+        <p id="song-sub" style="margin:6px 0 0;font-size:14px;"></p>
+        <audio id="bg-song" loop preload="none">
+          <source src="https://res.cloudinary.com/tw5gqdjv/video/upload/v1798742186/%D9%81%D9%8A_%D8%AD%D8%B6%D9%86%D9%83_256k.mp3" type="audio/mpeg" />
+          <source src="https://res.cloudinary.com/tw5gqdjv/video/upload/v1798742186/في_حضنك_256k.mp3" type="audio/mpeg" />
+        </audio>
+        <button type="button" id="music-btn" onclick="toggleMusic()"></button>
+        <p id="music-note" style="color:#9b1c2c;font-size:13px;margin:8px 0 0;"></p>
+      </div>
+
+      <div class="panel" style="margin-bottom:14px;">
+        <h3 id="together-title"></h3>
+        <div class="grid-4">
+          <div class="box"><b id="t-d">0</b><span class="lbl-d"></span></div>
+          <div class="box"><b id="t-h">0</b><span class="lbl-h"></span></div>
+          <div class="box"><b id="t-m">0</b><span class="lbl-m"></span></div>
+          <div class="box"><b id="t-s">0</b><span class="lbl-s"></span></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:14px;">
+        <h3 id="ny-title"></h3>
+        <p id="ny-sub"></p>
+        <div class="grid-4">
+          <div class="box"><b id="d">0</b><span class="lbl-d"></span></div>
+          <div class="box"><b id="h">0</b><span class="lbl-h"></span></div>
+          <div class="box"><b id="m">0</b><span class="lbl-m"></span></div>
+          <div class="box"><b id="s">0</b><span class="lbl-s"></span></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:14px;">
+        <h3>Messages</h3>
+        <div class="msg-list" id="msg-list"></div>
+        <textarea id="msg-input" rows="2"></textarea>
+        <button type="button" id="send-btn" onclick="addMsg()"></button>
+      </div>
+
+      <div class="panel" style="margin-bottom:14px;">
+        <h3 id="gift-title"></h3>
+        <div class="gift" id="gift-box" onclick="openGift(event)"></div>
+        <div id="gift-reveal" class="hidden">
+          <p id="gift-text"></p>
+        </div>
+      </div>
+
+      <div class="panel gallery">
+        <h3 id="mem-title"></h3>
+        <img id="memory-img" src="https://res.cloudinary.com/tw5gqdjv/image/upload/f_auto,q_auto/1000156020" alt="memory 1" />
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SECRET = "2027";
+    const T = {
+      intro: "\u0645\u0646 \u064a\u0648\u0645 6/6/2025 \u0648\u0627\u0644\u062f\u0646\u064a\u0627 \u0628\u0642\u0649 \u0644\u064a\u0647\u0627 \u0637\u0639\u0645 \u062a\u0627\u0646\u064a &#10084;&#65039;",
+      passPh: "\u0627\u0643\u062a\u0628 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631...",
+      passErr: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d\u0629",
+      songTitle: "\u0623\u063a\u0646\u064a\u0629 \u0644\u064a\u0643 &#127925;",
+      songSub: "\u062e\u062f\u0646\u064a \u0641\u064a \u062d\u0636\u0646\u0643 \u0645\u062a\u0633\u0628\u0646\u064a\u0634",
+      playBtn: "\u0634\u063a\u0651\u0644 \u0627\u0644\u0623\u063a\u0646\u064a\u0629 &#127925;",
+      pauseBtn: "\u0625\u064a\u0642\u0627\u0641 \u0627\u0644\u0623\u063a\u0646\u064a\u0629 &#9208;&#65039;",
+      audioErr: "\u062a\u0639\u0630\u0631 \u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0635\u0648\u062a\u061b \u062c\u0631\u0651\u0628\u064a \u0641\u062a\u062d \u0627\u0644\u0631\u0627\u0628\u0637 \u0641\u064a Chrome.",
+      togetherTitle: "\u0628\u0642\u0627\u0644\u0646\u0627 \u0645\u0639 \u0628\u0639\u0636 \u0645\u0646\u0630 6/6/2025 &#10084;&#65039;",
+      nyTitle: "\u0633\u0646\u0629 \u062c\u062f\u064a\u062f\u0629 \u0645\u0639 \u0628\u0639\u0636 &#10024;",
+      nySub: "\u0627\u0644\u0639\u062f \u0627\u0644\u062a\u0646\u0627\u0632\u0644\u064a \u0644\u0628\u062f\u0627\u064a\u0629 2027",
+      d: "\u064a\u0648\u0645", h: "\u0633\u0627\u0639\u0629", m: "\u062f\u0642\u064a\u0642\u0629", s: "\u062b\u0627\u0646\u064a\u0629",
+      msgPh: "\u0627\u0643\u062a\u0628\u0648\u0627 \u0631\u0633\u0627\u0644\u0629 \u0644\u0628\u0639\u0636 \u0647\u0646\u0627...",
+      sendBtn: "\u0625\u0631\u0633\u0627\u0644 &#10084;&#65039;",
+      giftTitle: "\u0645\u0641\u0627\u062c\u0623\u0629 \u0635\u063a\u064a\u0631\u0629 &#127873;",
+      giftBox: "\u0627\u0636\u063a\u0637 \u0647\u0646\u0627 \u0644\u0641\u062a\u062d \u0627\u0644\u0647\u062f\u064a\u0629",
+      giftText: "\u0627\u0646 \u0634\u0627\u0621 \u0627\u0644\u0644\u0647 \u0646\u0643\u0645\u0644 \u0628\u0642\u064a\u062a \u0639\u0645\u0631\u0646\u0627 \u0645\u0639 \u0628\u0639\u0636 \u0648\u0627\u062a\u062c\u0648\u0632\u0643 \u0648\u0627\u062c\u064a\u0628 \u0645\u0646\u0643 \u0646\u0648\u0646\u0648 \u0634\u0628\u0647\u0643 \u0634\u0643\u0644\u0627 \u0648\u0634\u062e\u0635\u064a\u0627 \
